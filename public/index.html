@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tempat Kitaa...</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f0ff 0%, #f0eaff 50%, #eae0ff 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 4rem 1rem;
+        }
+        
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2d2d2d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header-subtitle {
+            font-size: 1rem;
+            color: #555;
+            font-weight: 400;
+        }
+        
+        .diary-entry {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+            position: relative;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            background-image: 
+                linear-gradient(white, white),
+                linear-gradient(135deg, rgba(120, 85, 240, 0.3), rgba(168, 85, 247, 0.3));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+        }
+        
+        .diary-entry::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(135deg, rgba(120, 85, 240, 0.4), rgba(168, 85, 247, 0.4));
+            border-radius: 22px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .diary-entry:hover::before {
+            opacity: 1;
+        }
+        
+        .diary-entry:hover {
+            transform: translateY(-2px);
+        }
+        
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .entry-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #2d2d2d;
+            flex: 1;
+            margin-right: 1rem;
+        }
+        
+        .timestamp-badge {
+            background: linear-gradient(135deg, #e8d8ff, #f0eaff);
+            color: #7e51c2;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .entry-content {
+            font-size: 1.1rem;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .diary-entry:hover {
+            transform: translateY(-2px);
+        }
+        
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .entry-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #2d2d2d;
+            flex: 1;
+            margin-right: 1rem;
+        }
+        
+        .timestamp-badge {
+            background: linear-gradient(135deg, #e8d8ff, #f0eaff);
+            color: #7e51c2;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .entry-content {
+            font-size: 1.1rem;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .entry-footer {
+            font-size: 0.875rem;
+            color: #777;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.4rem;
+        }
+
+        .entry-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .loading {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .scroll-sentinel-wrap {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0 3rem;
+        }
+
+        .scroll-loader {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: #7e51c2;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(126, 81, 194, 0.12);
+            border-radius: 999px;
+            padding: 0.85rem 1.2rem;
+            box-shadow: 0 10px 25px rgba(126, 81, 194, 0.08);
+            cursor: pointer;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                padding: 2rem 1rem;
+            }
+            
+            .header-title {
+                font-size: 2rem;
+            }
+            
+            .diary-entry {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+            
+            .entry-title {
+                font-size: 1.5rem;
+                margin-right: 0.5rem;
+            }
+            
+            .timestamp-badge {
+                padding: 3px 8px;
+                font-size: 0.65rem;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="container mx-auto px-4">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-title">
+                <span class="text-2xl" aria-hidden="true">😇</span>
+                Tempat Kitaa...
+            </div>
+            <p class="header-subtitle">Deep inside,between us..</p>
+        </header>
+
+        <!-- Diary Entries Container -->
+        <div id="diaries-container" class="space-y-8">
+            <!-- Loading State -->
+            <div id="loading" class="text-center py-16">
+                <div class="loading inline-block w-10 h-10 border-4 border-indigo-200 border-t-indigo-400 rounded-full"></div>
+                <p class="mt-6 text-gray-500">Loading diary entries...</p>
+            </div>
+
+            <!-- No Entries State -->
+            <div id="no-entries" class="hidden text-center py-16">
+                <i class="fas fa-book text-gray-200 text-8xl mb-6"></i>
+                <h3 class="text-2xl font-semibold text-gray-400 mb-3">No diary entries yet</h3>
+                <p class="text-gray-400">Start by posting your first entry using Discord!</p>
+            </div>
+
+            <div id="diary-list" class="space-y-8"></div>
+        </div>
+
+        <!-- Error State -->
+        <div id="error" class="hidden bg-white/80 backdrop-blur-sm rounded-xl p-8 text-center shadow-lg">
+            <i class="fas fa-exclamation-triangle text-indigo-300 text-3xl mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-700 mb-3">Error Loading Entries</h3>
+            <p class="text-gray-600 mb-6" id="error-message">Failed to load diary entries.</p>
+            <button onclick="loadDiaries()" class="bg-indigo-100 text-indigo-700 px-6 py-3 rounded-xl hover:bg-indigo-200 transition-all duration-200 font-medium">
+                <i class="fas fa-refresh mr-2"></i>Try Again
+            </button>
+        </div>
+
+        <div id="scroll-sentinel-wrap" class="scroll-sentinel-wrap hidden">
+            <div id="scroll-loader" class="scroll-loader">
+                <i class="fas fa-spinner fa-spin"></i>
+                <span>Loading older diaries...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PAGE_SIZE = 10;
+        let visibleDiaries = [];
+        let loadedCount = 0;
+        let isLoading = false;
+        let hasMore = false;
+        let autoLoadTimer;
+        // Format relative time
+        function formatRelativeTime(timestamp) {
+            const now = new Date();
+            const entryDate = new Date(timestamp);
+            const diffMs = now - entryDate;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMins / 60);
+            const diffDays = Math.floor(diffHours / 24);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} min ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+            
+            return entryDate.toLocaleDateString();
+        }
+
+        function renderDiaries(diaries) {
+            const container = document.getElementById('diary-list');
+            container.innerHTML = diaries.map((diary, index) => `
+                <div class="diary-entry fade-in" style="animation-delay: ${index * 0.05}s">
+                    <div class="entry-header">
+                        <h2 class="entry-title">${escapeHtml(diary.title)}</h2>
+                        <span class="timestamp-badge">
+                            <i class="fas fa-clock mr-1"></i>
+                            ${formatRelativeTime(diary.created_at)}
+                        </span>
+                    </div>
+                    <div class="entry-content">
+                        ${escapeHtml(diary.content)}
+                    </div>
+                    <div class="entry-footer">
+                        <div class="entry-meta">
+                            <i class="fas fa-calendar-alt mr-2"></i>
+                            ${new Date(diary.created_at).toLocaleDateString('en-US', { 
+                                year: 'numeric', 
+                                month: 'long', 
+                                day: 'numeric' 
+                            })}
+                        </div>
+                        <div class="entry-meta">
+                            <i class="fas fa-user mr-2"></i>
+                            Author: ${escapeHtml(diary.author || 'Unknown')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateScrollLoader() {
+            const wrap = document.getElementById('scroll-sentinel-wrap');
+            const loader = document.getElementById('scroll-loader');
+
+            if (hasMore) {
+                wrap.classList.remove('hidden');
+                loader.style.opacity = isLoading ? '1' : '0.72';
+                loader.style.pointerEvents = isLoading ? 'none' : 'auto';
+                loader.innerHTML = isLoading
+                    ? '<i class="fas fa-spinner fa-spin"></i><span>Loading older diaries...</span>'
+                    : '<i class="fas fa-arrow-down"></i><span>Scroll for older diaries</span>';
+            } else {
+                wrap.classList.add('hidden');
+            }
+        }
+
+        function maybeLoadMoreOnScroll() {
+            if (!hasMore || isLoading) {
+                return;
+            }
+
+            const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+            const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+            const fullHeight = Math.max(
+                document.body.scrollHeight,
+                document.documentElement.scrollHeight,
+                document.body.offsetHeight,
+                document.documentElement.offsetHeight
+            );
+
+            if (scrollTop + viewportHeight >= fullHeight - 300) {
+                loadDiaries({ append: true });
+            }
+        }
+
+        async function fetchDiaries(limit, offset) {
+            const response = await fetch(`/api/diaries?limit=${limit}&offset=${offset}`);
+            if (!response.ok) throw new Error('Failed to fetch diary entries');
+            return response.json();
+        }
+
+        async function loadDiaries({ append = false, refreshVisible = false, reset = false } = {}) {
+            if (isLoading) {
+                return;
+            }
+
+            isLoading = true;
+            updateScrollLoader();
+
+            try {
+                const limit = refreshVisible
+                    ? Math.max(loadedCount || PAGE_SIZE, PAGE_SIZE)
+                    : PAGE_SIZE;
+                const offset = append ? loadedCount : 0;
+                const result = await fetchDiaries(limit, offset);
+
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('error').classList.add('hidden');
+
+                if (result.items.length === 0 && !append && !refreshVisible) {
+                    document.getElementById('no-entries').classList.remove('hidden');
+                    document.getElementById('diary-list').innerHTML = '';
+                    visibleDiaries = [];
+                    loadedCount = 0;
+                    hasMore = false;
+                    updateScrollLoader();
+                    return;
+                }
+
+                document.getElementById('no-entries').classList.add('hidden');
+
+                if (reset) {
+                    visibleDiaries = result.items;
+                } else if (append) {
+                    visibleDiaries = [...visibleDiaries, ...result.items];
+                } else {
+                    visibleDiaries = result.items;
+                }
+
+                if (refreshVisible) {
+                    visibleDiaries = result.items;
+                }
+
+                renderDiaries(visibleDiaries);
+                loadedCount = visibleDiaries.length;
+                hasMore = result.pagination.hasMore;
+            } catch (error) {
+                console.error('Error loading diaries:', error);
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('no-entries').classList.add('hidden');
+                document.getElementById('diary-list').innerHTML = '';
+                document.getElementById('error').classList.remove('hidden');
+                document.getElementById('error-message').textContent = error.message;
+            } finally {
+                isLoading = false;
+                updateScrollLoader();
+                maybeLoadMoreOnScroll();
+            }
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Auto-refresh every 30 seconds
+        function startAutoRefresh() {
+            window.addEventListener('scroll', maybeLoadMoreOnScroll, { passive: true });
+            window.addEventListener('resize', maybeLoadMoreOnScroll, { passive: true });
+            document.getElementById('scroll-loader').addEventListener('click', () => {
+                if (hasMore && !isLoading) {
+                    loadDiaries({ append: true });
+                }
+            });
+            autoLoadTimer = window.setInterval(maybeLoadMoreOnScroll, 500);
+            loadDiaries({ reset: true });
+            setInterval(() => {
+                loadDiaries({ refreshVisible: true });
+            }, 30000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', startAutoRefresh);
+    </script>
+</body>
+</html>

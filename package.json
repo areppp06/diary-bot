@@ -1,0 +1,29 @@
+{
+  "name": "raydiary",
+  "version": "1.0.0",
+  "description": "Full-stack diary application with Discord bot integration",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "nodemon server/app.js",
+    "bot": "node bot/bot.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "discord.js": "^14.26.3",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.1",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "diary",
+    "discord",
+    "express",
+    "sqlite"
+  ],
+  "author": "arepp",
+  "license": "MIT"
+}
